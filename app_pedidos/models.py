@@ -13,7 +13,6 @@ class Pedido(models.Model):
 
     METODOS_PAGO = [
         ("CONTRAENTREGA", "Pago contra entrega"),
-        ("TARJETA", "Pago con tarjeta"),
         ("TRANSFERENCIA", "Transferencia bancaria"),
     ]
 
