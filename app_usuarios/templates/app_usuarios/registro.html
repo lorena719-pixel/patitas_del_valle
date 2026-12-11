@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block titulo %}Crear cuenta{% endblock %}
+
+{% block contenido %}
+<div class="row justify-content-center">
+  <div class="col-lg-8 col-xl-7">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4 p-md-5">
+        <h1 class="h3 mb-2">Crea tu cuenta</h1>
+        <p class="text-muted mb-4">Regístrate para comprar y agendar servicios para tus mascotas.</p>
+
+        {% include "incluidos/errores.html" %}
+
+        <form method="post">
+          {% csrf_token %}
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" for="first_name">Nombre</label>
+              <input class="form-control" id="first_name" name="first_name"
+                     value="{{ datos.first_name }}" autocomplete="given-name" required>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label" for="last_name">Apellido</label>
+              <input class="form-control" id="last_name" name="last_name"
+                     value="{{ datos.last_name }}" autocomplete="family-name">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label" for="username">Nombre de usuario</label>
+              <input class="form-control" id="username" name="username"
+                     value="{{ datos.username }}" autocomplete="username" required>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label" for="email">Correo electrónico</label>
+              <input class="form-control" type="email" id="email" name="email"
+                     value="{{ datos.email }}" autocomplete="email" required>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label" for="telefono">Teléfono</label>
+              <input class="form-control" type="tel" id="telefono" name="telefono"
+                     value="{{ datos.telefono }}" inputmode="numeric" autocomplete="tel">
+              <div class="form-text">Escribe solo números.</div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label" for="barrio">Barrio</label>
+              <input class="form-control" id="barrio" name="barrio"
+                     value="{{ datos.barrio }}" autocomplete="address-level3">
+            </div>
+
+            <div class="col-12">
+              <label class="form-label" for="direccion">Dirección</label>
+              <input class="form-control" id="direccion" name="direccion"
+                     value="{{ datos.direccion }}" autocomplete="street-address">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label" for="password">Contraseña</label>
+              <input class="form-control" type="password" id="password" name="password"
+                     autocomplete="new-password" required>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label" for="password2">Confirma la contraseña</label>
+              <input class="form-control" type="password" id="password2" name="password2"
+                     autocomplete="new-password" required>
+            </div>
+          </div>
+
+          <div class="mt-4 d-flex flex-wrap align-items-center gap-2">
+            <button class="btn btn-success" type="submit">Crear cuenta</button>
+            <a class="btn btn-link" href="{% url 'login' %}">Ya tengo una cuenta</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
