@@ -1,5 +1,6 @@
+from django.conf import settings
 from django.db import models
-from django.db import models
+
 from app_catalogo.models import Producto
 
 class Pedido(models.Model):
