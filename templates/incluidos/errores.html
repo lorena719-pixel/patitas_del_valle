@@ -1,0 +1,10 @@
+{% if errores %}
+<div class="alert alert-danger" role="alert" aria-labelledby="titulo-errores">
+  <h2 id="titulo-errores" class="h6">No se pudo completar el formulario</h2>
+  <ul class="mb-0">
+    {% for mensaje in errores %}
+      <li>{{ mensaje }}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
