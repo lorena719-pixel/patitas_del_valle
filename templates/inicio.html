@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}Inicio{% endblock %}
+
+{% block contenido %}
+<section class="portada text-center mb-5">
+  <h1 class="display-5">Todo para su mejor amigo, en Cali</h1>
+  <p class="lead">
+    Alimento, accesorios y servicios de peluquería, veterinaria y paseos con cita.
+  </p>
+
+  <div class="row g-4 mt-3 justify-content-center">
+    <div class="col-md-6">
+      <img class="foto-portada img-fluid"
+           src="{% static 'img/milu.jpeg' %}"
+           alt="Milu, una gata de Patitas del Valle">
+    </div>
+    <div class="col-md-6">
+      <img class="foto-portada img-fluid"
+           src="{% static 'img/conan.jpeg' %}"
+           alt="Conan, un perro de Patitas del Valle">
+    </div>
+  </div>
+</section>
+{% endblock %}
