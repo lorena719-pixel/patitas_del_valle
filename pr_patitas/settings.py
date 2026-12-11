@@ -133,3 +133,6 @@ MEDIA_ROOT = BASE_DIR / "media"
 MESSAGE_TAGS = {
     constants.ERROR: "danger",
 }
+
+LOGIN_URL = "login"
+SESSION_COOKIE_AGE = 7 * 24 * 60 * 60
