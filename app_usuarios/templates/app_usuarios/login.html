@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block titulo %}Ingresar{% endblock %}
+
+{% block contenido %}
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-5">
+    <section class="card border-0 shadow-sm">
+      <div class="card-body p-4 p-md-5">
+        <h1 class="h3 mb-2">Qué bueno verte de nuevo</h1>
+        <p class="text-muted mb-4">Ingresa a tu cuenta de Patitas del Valle.</p>
+
+        {% if error %}
+          <div class="alert alert-danger" role="alert">{{ error }}</div>
+        {% endif %}
+
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ siguiente }}">
+
+          <div class="mb-3">
+            <label class="form-label" for="username">Nombre de usuario</label>
+            <input class="form-control" id="username" name="username"
+                   autocomplete="username" required autofocus>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label" for="password">Contraseña</label>
+            <input class="form-control" type="password" id="password" name="password"
+                   autocomplete="current-password" required>
+          </div>
+
+          <button class="btn btn-success w-100" type="submit">Ingresar</button>
+        </form>
+
+        <p class="mt-4 mb-0 text-center">
+          ¿Aún no tienes cuenta?
+          <a href="{% url 'registro' %}">Regístrate aquí</a>
+        </p>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
