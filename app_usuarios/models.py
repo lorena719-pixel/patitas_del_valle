@@ -1,71 +1,40 @@
+from django.conf import settings
 from django.db import models
 
 
-class Categoria(models.Model):
-    nombre = models.CharField(
-        max_length=60,
-        unique=True,
-        verbose_name="Nombre de la categoría",
+class Perfil(models.Model):
+    usuario = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="perfil",
     )
-    descripcion = models.CharField(
-        max_length=200,
-        blank=True,
-        verbose_name="Descripción",
-    )
-
-    class Meta:
-        verbose_name = "categoría"
-        verbose_name_plural = "categorías"
-        ordering = ["nombre"]
+    telefono = models.CharField(max_length=15, blank=True, verbose_name="Teléfono")
+    direccion = models.CharField(max_length=200, blank=True, verbose_name="Dirección")
+    barrio = models.CharField(max_length=80, blank=True)
 
     def __str__(self):
-        return self.nombre
+        return f"Perfil de {self.usuario.username}"
 
 
-class Producto(models.Model):
-    nombre = models.CharField(max_length=120)
-    descripcion = models.TextField(blank=True, verbose_name="Descripción")
-    precio = models.DecimalField(max_digits=10, decimal_places=2)
-    stock = models.PositiveIntegerField(
-        default=0,
-        verbose_name="Unidades en inventario",
-    )
-    categoria = models.ForeignKey(
-        Categoria,
-        on_delete=models.PROTECT,
-        verbose_name="Categoría",
-    )
-    imagen = models.ImageField(upload_to="productos/", blank=True)
-    disponible = models.BooleanField(default=True)
-    creado_en = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        ordering = ["nombre"]
-
-    def __str__(self):
-        return self.nombre
-
-
-class Servicio(models.Model):
-    TIPOS = [
-        ("PELUQUERIA", "Peluquería"),
-        ("VETERINARIA", "Veterinaria"),
-        ("PASEO", "Paseo"),
+class Mascota(models.Model):
+    ESPECIES = [
+        ("PERRO", "Perro"),
+        ("GATO", "Gato"),
+        ("OTRA", "Otra"),
     ]
 
-    nombre = models.CharField(max_length=120)
-    tipo = models.CharField(max_length=12, choices=TIPOS)
-    descripcion = models.TextField(blank=True, verbose_name="Descripción")
-    precio = models.DecimalField(max_digits=10, decimal_places=2)
-    duracion_minutos = models.PositiveIntegerField(
-        default=60,
-        verbose_name="Duración (minutos)",
+    propietario = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="mascotas",
     )
-    imagen = models.ImageField(upload_to="servicios/", blank=True)
-    activo = models.BooleanField(default=True)
-
-    class Meta:
-        ordering = ["tipo", "nombre"]
+    nombre = models.CharField(max_length=60)
+    especie = models.CharField(max_length=5, choices=ESPECIES, default="PERRO")
+    raza = models.CharField(max_length=60, blank=True)
+    edad_anios = models.PositiveSmallIntegerField(
+        default=1,
+        verbose_name="Edad (años)",
+    )
 
     def __str__(self):
-        return f"{self.nombre} ({self.get_tipo_display()})"
+        return f"{self.nombre} ({self.get_especie_display()})"
