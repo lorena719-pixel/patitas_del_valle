@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% load static %}
-{% get_static_prefix as STATIC_PREFIX %}
 
 {% block titulo %}{{ producto.nombre }}{% endblock %}
 
 {% block contenido %}
+{% get_static_prefix as STATIC_PREFIX %}
 <div class="row g-4 align-items-start">
   <div class="col-md-5">
     {% if producto.imagen %}
