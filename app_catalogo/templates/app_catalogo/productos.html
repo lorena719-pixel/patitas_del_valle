@@ -17,11 +17,18 @@
 <form class="row g-2 align-items-end mb-4" method="get">
   <div class="col-md-4">
     <label class="form-label" for="categoria">Categoría</label>
-    <select class="form-select" id="categoria" name="categoria">
+    <select
+      class="form-select"
+      id="categoria"
+      name="categoria"
+      onchange="this.form.submit()"
+    >
       <option value="">Todas</option>
       {% for categoria in categorias %}
-        <option value="{{ categoria.id }}"
-          {% if categoria_id == categoria.id|stringformat:"s" %}selected{% endif %}>
+        <option
+          value="{{ categoria.id }}"
+          {% if categoria_id == categoria.id|stringformat:"s" %}selected{% endif %}
+        >
           {{ categoria.nombre }}
         </option>
       {% endfor %}
