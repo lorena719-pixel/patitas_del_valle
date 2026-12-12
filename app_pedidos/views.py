@@ -70,7 +70,8 @@ def actualizar_carrito(request, producto_id):
             "Usa el botón Quitar para retirar el producto.",
         )
         return redirect("ver_carrito")
-    elif cantidad > producto.stock:
+
+    if cantidad > producto.stock:
         carrito.definir(request, producto_id, producto.stock)
         messages.warning(
             request,
