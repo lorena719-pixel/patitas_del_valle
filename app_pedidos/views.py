@@ -169,3 +169,16 @@ def finalizar_pedido(request):
     carrito.limpiar(request)
     messages.success(request, f"Tu pedido #{pedido.id} quedó registrado.")
     return redirect("lista_productos")
+@login_required
+def mis_pedidos(request):
+    pedidos = (
+        Pedido.objects
+        .filter(cliente=request.user)
+        .prefetch_related("detalles")
+    )
+
+    return render(
+        request,
+        "app_pedidos/mis_pedidos.html",
+        {"pedidos": pedidos},
+    )

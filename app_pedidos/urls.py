@@ -6,6 +6,7 @@ from . import views
 urlpatterns = [
     path("", views.ver_carrito, name="ver_carrito"),
     path("confirmar/", views.finalizar_pedido, name="finalizar_pedido"),
+    path("mis-pedidos/", views.mis_pedidos, name="mis_pedidos"),
     path(
         "agregar/<int:producto_id>/",
         views.agregar_al_carrito,
