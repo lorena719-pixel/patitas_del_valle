@@ -33,6 +33,7 @@
                   method="post"
                   action="{% url 'actualizar_carrito' linea.producto.id %}"
                   class="d-flex gap-2"
+                  novalidate
                 >
                   {% csrf_token %}
                   <input
