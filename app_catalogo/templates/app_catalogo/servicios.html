@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block titulo %}Servicios{% endblock %}
+
+{% block contenido %}
+<header class="mb-4">
+  <h1 class="h3">Servicios para tu mascota</h1>
+  <p class="text-muted">Atenciones con cita en Patitas del Valle.</p>
+</header>
+
+<div class="row g-3">
+  {% for servicio in servicios %}
+    <div class="col-md-6 col-lg-4">
+      <article class="card tarjeta-servicio h-100">
+        <div class="card-body">
+          <span class="badge etiqueta mb-2">{{ servicio.get_tipo_display }}</span>
+          <h2 class="h5 card-title">{{ servicio.nombre }}</h2>
+          <p class="card-text">
+            {{ servicio.descripcion|default:"Consulta los detalles con nuestro equipo." }}
+          </p>
+          <div class="d-flex justify-content-between align-items-center mt-3">
+            <strong class="precio">${{ servicio.precio|floatformat:0 }}</strong>
+            <span class="text-muted">{{ servicio.duracion_minutos }} min</span>
+          </div>
+          {# En la fase de agenda agregaremos la acción para reservar. #}
+        </div>
+      </article>
+    </div>
+  {% empty %}
+    <div class="col-12">
+      <p class="alert alert-light mb-0">Todavía no hay servicios publicados.</p>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}
