@@ -3,9 +3,15 @@
 {% block titulo %}Catálogo{% endblock %}
 
 {% block contenido %}
-<header class="mb-4">
-  <h1 class="h3">Explora el catálogo</h1>
-  <p class="text-muted">Encuentra productos para el cuidado de tu mascota.</p>
+<header class="d-flex justify-content-between align-items-start gap-3 flex-wrap mb-4">
+  <div>
+    <h1 class="h3">Explora el catálogo</h1>
+    <p class="text-muted">Encuentra productos para el cuidado de tu mascota.</p>
+  </div>
+
+  <a class="btn btn-outline-primary" href="{% url 'ver_carrito' %}">
+    Ver carrito
+  </a>
 </header>
 
 <form class="row g-2 align-items-end mb-4" method="get">
@@ -24,8 +30,14 @@
 
   <div class="col-md-5">
     <label class="form-label" for="q">Buscar producto</label>
-    <input class="form-control" type="search" id="q" name="q"
-           value="{{ busqueda }}" placeholder="Escribe un nombre">
+    <input
+      class="form-control"
+      type="search"
+      id="q"
+      name="q"
+      value="{{ busqueda }}"
+      placeholder="Escribe un nombre"
+    >
   </div>
 
   <div class="col-md-3 d-flex gap-2">
@@ -41,9 +53,11 @@
     <div class="col-sm-6 col-lg-3">
       <article class="card tarjeta-producto h-100">
         {% if producto.imagen %}
-          <img class="card-img-top imagen-producto"
-               src="{{ producto.imagen.url }}"
-               alt="{{ producto.nombre }}">
+          <img
+            class="card-img-top imagen-producto"
+            src="{{ producto.imagen.url }}"
+            alt="{{ producto.nombre }}"
+          >
         {% else %}
           <div class="sin-imagen" aria-label="Producto sin fotografía">🐾</div>
         {% endif %}
@@ -53,24 +67,37 @@
           <h2 class="h6 card-title">{{ producto.nombre }}</h2>
           <p class="precio mb-2">${{ producto.precio|floatformat:0 }}</p>
 
-          {% if producto.stock %}
+          {% if producto.stock > 0 %}
             <span class="small text-success">Disponible</span>
           {% else %}
             <span class="small text-secondary">Agotado</span>
           {% endif %}
         </div>
 
-        <div class="card-body pt-0">
-          <a class="btn btn-sm btn-success"
-             href="{% url 'detalle_producto' producto.id %}">
+        <div class="card-body d-flex gap-2 pt-0">
+          <a
+            class="btn btn-sm btn-outline-primary"
+            href="{% url 'detalle_producto' producto.id %}"
+          >
             Ver producto
           </a>
+
+          {% if producto.stock > 0 %}
+            <form method="post" action="{% url 'agregar_al_carrito' producto.id %}">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-success" type="submit">
+                Añadir
+              </button>
+            </form>
+          {% endif %}
         </div>
       </article>
     </div>
   {% empty %}
     <div class="col-12">
-      <p class="alert alert-light mb-0">No hay productos que coincidan con la búsqueda.</p>
+      <p class="alert alert-light mb-0">
+        No hay productos que coincidan con la búsqueda.
+      </p>
     </div>
   {% endfor %}
 </div>

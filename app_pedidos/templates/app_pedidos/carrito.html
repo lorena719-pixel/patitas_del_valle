@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block titulo %}Carrito{% endblock %}
+
+{% block contenido %}
+<section class="container py-4">
+  <h1 class="mb-4">Tu carrito</h1>
+
+  {% if productos_carrito %}
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Producto</th>
+            <th>Precio</th>
+            <th style="min-width: 210px;">Cantidad</th>
+            <th>Subtotal</th>
+            <th></th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {% for linea in productos_carrito %}
+            <tr>
+              <td>
+                <a href="{% url 'detalle_producto' linea.producto.id %}">
+                  {{ linea.producto.nombre }}
+                </a>
+              </td>
+              <td>${{ linea.producto.precio|floatformat:0 }}</td>
+              <td>
+                <form
+                  method="post"
+                  action="{% url 'actualizar_carrito' linea.producto.id %}"
+                  class="d-flex gap-2"
+                >
+                  {% csrf_token %}
+                  <input
+                    class="form-control"
+                    type="number"
+                    name="cantidad"
+                    min="1"
+                    value="{{ linea.cantidad }}"
+                    aria-label="Cantidad de {{ linea.producto.nombre }}"
+                  >
+                  <button class="btn btn-outline-primary" type="submit">
+                    Actualizar
+                  </button>
+                </form>
+              </td>
+              <td>${{ linea.subtotal|floatformat:0 }}</td>
+              <td>
+                <form
+                  method="post"
+                  action="{% url 'quitar_del_carrito' linea.producto.id %}"
+                >
+                  {% csrf_token %}
+                  <button class="btn btn-outline-danger" type="submit">
+                    Quitar
+                  </button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mt-4">
+      <a class="btn btn-outline-secondary" href="{% url 'lista_productos' %}">
+        Seguir comprando
+      </a>
+      <p class="h4 mb-0">
+        Total: <span class="precio">${{ total_carrito|floatformat:0 }}</span>
+      </p>
+    </div>
+  {% else %}
+    <div class="alert alert-info">
+      El carrito está vacío por ahora.
+    </div>
+    <a class="btn btn-primary" href="{% url 'lista_productos' %}">
+      Explorar productos
+    </a>
+  {% endif %}
+</section>
+{% endblock %}
