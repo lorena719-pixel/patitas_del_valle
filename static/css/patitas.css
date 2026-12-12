@@ -1,66 +1,390 @@
-/* Estilos propios de Patitas del Valle; se suman a Bootstrap. */
+:root {
+  --azul-patitas: #55bdd8;
+  --azul-profundo: #173247;
+  --azul-claro: #e6f8fd;
+  --fondo-pagina: #f6fbfe;
+  --texto-secundario: #526676;
+  --blanco: #ffffff;
+  --sombra-suave: 0 12px 32px rgba(31, 83, 111, 0.1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
 body {
-  background-color: #fbf7f2;
+  background: var(--fondo-pagina);
+  color: var(--azul-profundo);
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  line-height: 1.6;
 }
 
+/* Barra de navegación */
 .barra-patitas {
-  background-color: #2f5d50;
+  background-color: var(--blanco);
+  border-bottom: 1px solid #e8f0f4;
+  box-shadow: 0 3px 16px rgba(31, 83, 111, 0.05);
 }
 
-.portada {
-  background: linear-gradient(135deg, #2f5d50, #6aa390);
-  color: #ffffff;
+.barra-patitas .navbar-brand,
+.barra-patitas.navbar-dark .navbar-brand {
+  color: var(--azul-profundo) !important;
+  font-weight: 750;
+}
+
+.barra-patitas .navbar-nav .nav-link,
+.barra-patitas .navbar-text {
+  color: #344d5e !important;
+}
+
+.barra-patitas .navbar-nav .nav-link:hover {
+  color: #168eaf !important;
+}
+
+.barra-patitas .navbar-toggler {
+  border-color: #c6dce5;
+}
+
+.barra-patitas .navbar-toggler-icon {
+  filter: invert(20%) sepia(18%) saturate(900%) hue-rotate(160deg);
+}
+
+.barra-patitas .btn-light {
+  background-color: var(--azul-patitas);
+  border-color: var(--azul-patitas);
+  color: var(--blanco);
+}
+
+.barra-patitas .btn-light:hover {
+  background-color: #35a8c6;
+  border-color: #35a8c6;
+  color: var(--blanco);
+}
+
+.barra-patitas .btn-outline-light {
+  border-color: #a8c4d1;
+  color: var(--azul-profundo);
+}
+
+.barra-patitas .btn-outline-light:hover {
+  background-color: var(--azul-claro);
+  border-color: var(--azul-patitas);
+  color: var(--azul-profundo);
+}
+
+/* Portada */
+.portada,
+.hero-inicio {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(2rem, 5vw, 4.5rem);
+  border-radius: 1.75rem;
+  background: linear-gradient(115deg, #effbff 0%, #d8f4fc 100%);
+  color: var(--azul-profundo);
+  text-align: left;
+}
+
+.hero-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 4rem);
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.hero-copy {
+  min-width: 0;
+}
+
+.hero-kicker {
+  display: inline-block;
+  margin-bottom: 1.25rem;
+  padding: 0.4rem 0.85rem;
+  border: 1px solid #d6edf5;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.8);
+  color: var(--azul-profundo);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.hero-title {
+  max-width: 12ch;
+  margin-bottom: 1.25rem;
+  color: var(--azul-profundo);
+  font-size: clamp(2.8rem, 6vw, 5rem);
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  line-height: 1.02;
+}
+
+.hero-accent {
+  color: var(--azul-patitas);
+}
+
+.hero-subtitle {
+  max-width: 36rem;
+  margin-bottom: 1.5rem;
+  color: var(--texto-secundario);
+  font-size: clamp(1rem, 1.5vw, 1.2rem);
+  line-height: 1.65;
+}
+
+.hero-inicio .btn-primary {
+  --bs-btn-bg: var(--azul-patitas);
+  --bs-btn-border-color: var(--azul-patitas);
+  --bs-btn-hover-bg: #35a8c6;
+  --bs-btn-hover-border-color: #35a8c6;
+  --bs-btn-color: #fff;
+  --bs-btn-hover-color: #fff;
+  border-radius: 999px;
+  padding: 0.75rem 1.25rem;
+}
+
+.hero-inicio .btn-outline-primary {
+  --bs-btn-color: var(--azul-profundo);
+  --bs-btn-border-color: #a8c4d1;
+  --bs-btn-hover-bg: #fff;
+  --bs-btn-hover-color: var(--azul-profundo);
+  --bs-btn-hover-border-color: var(--azul-patitas);
+  border-radius: 999px;
+  padding: 0.75rem 1.25rem;
+}
+
+/* Una sola foto; conserva su proporción y evita cortar a las mascotas */
+.hero-fotos {
+  position: relative;
+  min-width: 0;
+  padding: 0.65rem;
+  border-radius: 1.6rem;
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: var(--sombra-suave);
+}
+
+.hero-fotos img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 34rem;
+  border-radius: 1.1rem;
+  object-fit: contain;
+  object-position: center;
+}
+
+.hero-badge {
+  position: absolute;
+  bottom: -1rem;
+  left: -1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1.1rem;
   border-radius: 1rem;
-  padding: 3rem 2rem;
+  background-color: var(--blanco);
+  box-shadow: var(--sombra-suave);
 }
 
+.hero-badge > span {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border-radius: 50%;
+  background-color: var(--azul-claro);
+  font-size: 1.2rem;
+}
+
+.hero-badge small,
+.hero-badge strong {
+  display: block;
+}
+
+.hero-badge small {
+  color: #70818b;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hero-badge strong {
+  color: var(--azul-profundo);
+  font-size: 0.95rem;
+}
+
+/* Elementos opcionales de la portada */
+.hero-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+
+.hero-beneficios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+  margin-top: 1.75rem;
+  color: #405c6d;
+  font-size: 0.95rem;
+}
+
+.hero-beneficios span::before {
+  margin-right: 0.45rem;
+  color: #269fbd;
+  content: "✓";
+  font-weight: 800;
+}
+
+/* Tarjetas de acceso */
+.tarjetas-acceso {
+  position: relative;
+  z-index: 1;
+  margin: -2rem auto 3rem;
+}
+
+.tarjeta-acceso {
+  height: 100%;
+  padding: 1.4rem;
+  border: 0;
+  border-radius: 1.25rem;
+  background: var(--blanco);
+  box-shadow: var(--sombra-suave);
+}
+
+.icono-acceso {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  margin-bottom: 1rem;
+  place-items: center;
+  border-radius: 1rem;
+  background: linear-gradient(135deg, #83d9ec, #42b4d2);
+  color: var(--blanco);
+  font-size: 1.35rem;
+}
+
+/* Fotos auxiliares de otras páginas */
+.foto-portada {
+  display: block;
+  width: 100%;
+  height: 20rem;
+  border-radius: 1.25rem;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* Catálogo y servicios */
 .tarjeta-producto,
 .tarjeta-servicio {
+  overflow: hidden;
   border: 0;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  transition: transform 0.15s ease;
+  border-radius: 1.1rem;
+  background-color: var(--blanco);
+  box-shadow: 0 5px 18px rgba(31, 83, 111, 0.08);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 
 .tarjeta-producto:hover,
 .tarjeta-servicio:hover {
   transform: translateY(-3px);
+  box-shadow: var(--sombra-suave);
 }
 
 .imagen-producto {
-  height: 180px;
+  width: 100%;
+  height: 11.5rem;
+  background-color: #eaf4f6;
   object-fit: cover;
-  background-color: #e8efe9;
 }
 
 .sin-imagen {
-  height: 180px;
   display: flex;
+  min-height: 11.5rem;
   align-items: center;
   justify-content: center;
-  font-size: 3rem;
-  background-color: #e8efe9;
+  background-color: #eaf6f8;
+  font-size: 2.5rem;
 }
 
 .precio {
-  color: #2f5d50;
-  font-weight: 700;
+  color: #167f9d;
+  font-weight: 750;
 }
 
 .etiqueta {
-  background-color: #2f5d50;
-  color: #ffffff;
-  font-weight: 500;
+  background-color: #d8f3fa !important;
+  color: #176c84 !important;
+  font-weight: 650;
 }
 
+.card {
+  border-color: #e8f0f4;
+}
+
+/* Formularios */
+.form-control,
+.form-select {
+  border-color: #d7e4ea;
+  border-radius: 0.7rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--azul-patitas);
+  box-shadow: 0 0 0 0.2rem rgba(85, 189, 216, 0.2);
+}
+
+/* Botones */
+.btn-success {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: #38aeca;
+  --bs-btn-border-color: #38aeca;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: #218fae;
+  --bs-btn-hover-border-color: #218fae;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: #218fae;
+  --bs-btn-active-border-color: #218fae;
+}
+
+/* Pie de página */
 .pie-patitas {
-  background-color: #2f5d50;
-  color: #e8efe9;
+  background-color: #eaf7fb;
+  color: #456171;
 }
 
-.foto-portada {
-  width: 100%;
-  height: 320px;
-  object-fit: cover;
-  border-radius: 1rem;
-  object-position: center 20%;
+/* Adaptación a celulares y tabletas */
+@media (max-width: 767.98px) {
+  .portada,
+  .hero-inicio {
+    padding: 1.5rem;
+    border-radius: 1.2rem;
+  }
+
+  .hero-layout {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .hero-title {
+    font-size: clamp(2.5rem, 12vw, 3.5rem);
+  }
+
+  .hero-fotos img {
+    max-height: none;
+  }
+
+  .hero-badge {
+    bottom: -0.75rem;
+    left: 0.75rem;
+  }
+
+  .foto-portada {
+    height: 15rem;
+  }
+
+  .tarjetas-acceso {
+    margin-top: 1.25rem;
+  }
 }

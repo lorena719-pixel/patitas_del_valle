@@ -4,27 +4,42 @@
 {% block titulo %}Inicio{% endblock %}
 
 {% block contenido %}
-<section class="portada text-center mb-5">
-  <h1 class="display-5">Todo para su mejor amigo, en Cali</h1>
-  <p class="lead">
-    Productos y servicios para cuidar a tus compañeros de cuatro patas.
-  </p>
+<section class="hero-inicio mb-5">
+  <div class="hero-layout">
+    <div class="hero-copy">
+      <span class="hero-kicker">🐾 Patitas del Valle · Cali</span>
 
-  <div class="d-flex justify-content-center gap-2 flex-wrap mb-4">
-    <a class="btn btn-light" href="{% url 'lista_productos' %}">Ver productos</a>
-    <a class="btn btn-outline-light" href="{% url 'lista_servicios' %}">Conocer servicios</a>
-  </div>
+      <h1 class="hero-title">
+        Su bienestar<br>
+        <span class="hero-accent">comienza aquí.</span>
+      </h1>
 
-  <div class="row g-3 justify-content-center">
-    <div class="col-sm-6">
-      <img class="foto-portada img-fluid"
-           src="{% static 'img/milu.jpeg' %}"
-           alt="Gato blanco y atigrado sentado">
+      <p class="hero-subtitle">
+        Consultas, vacunación, laboratorio clínico y atención veterinaria en un solo lugar.
+      </p>
+
+      <div class="d-flex gap-2 flex-wrap mb-4">
+        <a class="btn btn-primary" href="{% url 'lista_productos' %}">
+          Ver productos
+        </a>
+        <a class="btn btn-outline-primary" href="{% url 'lista_servicios' %}">
+          Conocer servicios
+        </a>
+      </div>
     </div>
-    <div class="col-sm-6">
-      <img class="foto-portada img-fluid"
-           src="{% static 'img/conan.jpeg' %}"
-           alt="Perro color miel jugando con una cuerda">
+
+    <div class="hero-fotos">
+      <img
+        src="{% static 'img/portada-mascotas.jpeg' %}"
+        alt="Un perro y un gato juntos"
+      >
+      <div class="hero-badge">
+        <span aria-hidden="true">💙</span>
+        <div>
+          <small>Cuidado para</small>
+          <strong>toda la familia</strong>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -40,9 +55,11 @@
       <div class="col-sm-6 col-lg-3">
         <article class="card tarjeta-producto h-100">
           {% if producto.imagen %}
-            <img class="card-img-top imagen-producto"
-                 src="{{ producto.imagen.url }}"
-                 alt="{{ producto.nombre }}">
+            <img
+              class="card-img-top imagen-producto"
+              src="{{ producto.imagen.url }}"
+              alt="{{ producto.nombre }}"
+            >
           {% else %}
             <div class="sin-imagen" aria-label="Producto sin fotografía">🐾</div>
           {% endif %}
@@ -51,9 +68,12 @@
             <h3 class="h6">{{ producto.nombre }}</h3>
             <p class="precio mb-0">${{ producto.precio|floatformat:0 }}</p>
           </div>
+
           <div class="card-body pt-0">
-            <a class="btn btn-sm btn-success"
-               href="{% url 'detalle_producto' producto.id %}">
+            <a
+              class="btn btn-sm btn-success"
+              href="{% url 'detalle_producto' producto.id %}"
+            >
               Ver producto
             </a>
           </div>
