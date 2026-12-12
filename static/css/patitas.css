@@ -388,3 +388,14 @@ body {
     margin-top: 1.25rem;
   }
 }
+.logo-patitas {
+  display: block;
+  width: auto;
+  height: 48px;
+}
+
+@media (max-width: 575.98px) {
+  .logo-patitas {
+    height: 40px;
+  }
+}
