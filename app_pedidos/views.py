@@ -63,9 +63,13 @@ def actualizar_carrito(request, producto_id):
         messages.error(request, "Escribe una cantidad válida.")
         return redirect("ver_carrito")
 
-    if cantidad <= 0:
-        carrito.retirar(request, producto_id)
-        messages.info(request, "Producto retirado del carrito.")
+    if cantidad < 1:
+        messages.error(
+            request,
+            "La cantidad debe ser mayor que cero. "
+            "Usa el botón Quitar para retirar el producto.",
+        )
+        return redirect("ver_carrito")
     elif cantidad > producto.stock:
         carrito.definir(request, producto_id, producto.stock)
         messages.warning(
@@ -148,7 +152,11 @@ def finalizar_pedido(request):
         for linea in lineas:
             producto = productos_bloqueados.get(linea["producto"].id)
 
-            if producto is None or producto.stock < linea["cantidad"]:
+            if (
+                linea["cantidad"] < 1
+                or producto is None
+                or producto.stock < linea["cantidad"]
+            ):
                 messages.error(
                     request,
                     "Un producto ya no está disponible en la cantidad "
