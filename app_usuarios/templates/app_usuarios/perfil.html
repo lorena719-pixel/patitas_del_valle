@@ -29,6 +29,9 @@
           <dt>Barrio</dt>
           <dd class="mb-0">{{ perfil.barrio|default:"Sin registrar" }}</dd>
         </dl>
+        <a class="btn btn-outline-primary mt-3" href="{% url 'editar_perfil' %}">
+          Editar mis datos
+        </a>
       </div>
     </section>
   </div>

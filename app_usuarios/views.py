@@ -174,6 +174,52 @@ def perfil(request):
 
 
 @login_required
+def editar_perfil(request):
+    perfil_cliente, _ = Perfil.objects.get_or_create(usuario=request.user)
+    datos = {
+        "telefono": perfil_cliente.telefono,
+        "direccion": perfil_cliente.direccion,
+        "barrio": perfil_cliente.barrio,
+    }
+    errores = []
+
+    if request.method == "POST":
+        datos = {
+            campo: request.POST.get(campo, "").strip()
+            for campo in ("telefono", "direccion", "barrio")
+        }
+
+        if not datos["telefono"].isdigit():
+            errores.append("El teléfono debe contener solo números.")
+        if len(datos["telefono"]) > 15:
+            errores.append("El teléfono no puede superar 15 números.")
+        if not datos["direccion"]:
+            errores.append("Escribe tu dirección.")
+        elif len(datos["direccion"]) > 200:
+            errores.append("La dirección no puede superar 200 caracteres.")
+        if not datos["barrio"]:
+            errores.append("Escribe tu barrio.")
+        elif len(datos["barrio"]) > 80:
+            errores.append("El barrio no puede superar 80 caracteres.")
+
+        if not errores:
+            perfil_cliente.telefono = datos["telefono"]
+            perfil_cliente.direccion = datos["direccion"]
+            perfil_cliente.barrio = datos["barrio"]
+            perfil_cliente.save(
+                update_fields=["telefono", "direccion", "barrio"]
+            )
+            messages.success(request, "Tus datos de perfil se actualizaron.")
+            return redirect("perfil")
+
+    return render(
+        request,
+        "app_usuarios/perfil_editar.html",
+        {"datos": datos, "errores": errores},
+    )
+
+
+@login_required
 def nueva_mascota(request):
     datos = {
         "nombre": "",
