@@ -35,6 +35,15 @@ def agregar_al_carrito(request, producto_id):
         messages.warning(request, "Este producto está agotado.")
         return redirect("lista_productos")
 
+    unidades_actuales = carrito.cantidad_actual(request, producto.id)
+
+    if unidades_actuales >= producto.stock:
+        messages.warning(
+            request,
+            f"Solo hay {producto.stock} unidades disponibles.",
+        )
+        return redirect("ver_carrito")
+
     carrito.aumentar(request, producto.id, 1)
     messages.success(request, f"{producto.nombre} se agregó al carrito.")
     return redirect("ver_carrito")
@@ -51,7 +60,8 @@ def actualizar_carrito(request, producto_id):
     try:
         cantidad = int(request.POST.get("cantidad", "1"))
     except (TypeError, ValueError):
-        cantidad = 1
+        messages.error(request, "Escribe una cantidad válida.")
+        return redirect("ver_carrito")
 
     if cantidad <= 0:
         carrito.retirar(request, producto_id)
