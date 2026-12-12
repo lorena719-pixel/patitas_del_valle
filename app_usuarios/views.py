@@ -10,6 +10,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from .models import Perfil
+from .permisos import asegurar_roles
 
 
 CAMPOS_FORMULARIO = (
@@ -87,6 +88,7 @@ def registro(request):
 
         if not errores:
             Usuario = get_user_model()
+
             with transaction.atomic():
                 usuario = Usuario.objects.create_user(
                     username=datos["username"],
@@ -101,6 +103,8 @@ def registro(request):
                     direccion=datos["direccion"],
                     barrio=datos["barrio"],
                 )
+                grupo_cliente, _ = asegurar_roles()
+                usuario.groups.add(grupo_cliente)
 
             iniciar_sesion_django(request, usuario)
             messages.success(request, f"¡Bienvenido(a), {usuario.first_name}!")
