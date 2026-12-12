@@ -10,8 +10,35 @@ from . import carrito
 from .models import DetallePedido, Pedido
 
 
+CANTIDADES_INVALIDAS_KEY = "carrito_cantidades_invalidas"
+
+
+def _ids_cantidad_invalida(request, lineas=None):
+    ids = set(request.session.get(CANTIDADES_INVALIDAS_KEY, []))
+
+    if lineas is not None:
+        ids_en_carrito = {str(linea["producto"].id) for linea in lineas}
+        ids &= ids_en_carrito
+        request.session[CANTIDADES_INVALIDAS_KEY] = sorted(ids)
+
+    return ids
+
+
+def _marcar_cantidad_invalida(request, producto_id):
+    ids = _ids_cantidad_invalida(request)
+    ids.add(str(producto_id))
+    request.session[CANTIDADES_INVALIDAS_KEY] = sorted(ids)
+
+
+def _limpiar_cantidad_invalida(request, producto_id):
+    ids = _ids_cantidad_invalida(request)
+    ids.discard(str(producto_id))
+    request.session[CANTIDADES_INVALIDAS_KEY] = sorted(ids)
+
+
 def ver_carrito(request):
     productos, total = carrito.resumen(request)
+    cantidades_invalidas = _ids_cantidad_invalida(request, productos)
 
     return render(
         request,
@@ -19,6 +46,7 @@ def ver_carrito(request):
         {
             "productos_carrito": productos,
             "total_carrito": total,
+            "hay_cantidades_invalidas": bool(cantidades_invalidas),
         },
     )
 
@@ -60,10 +88,12 @@ def actualizar_carrito(request, producto_id):
     try:
         cantidad = int(request.POST.get("cantidad", "1"))
     except (TypeError, ValueError):
+        _marcar_cantidad_invalida(request, producto_id)
         messages.error(request, "Escribe una cantidad válida.")
         return redirect("ver_carrito")
 
     if cantidad < 1:
+        _marcar_cantidad_invalida(request, producto_id)
         messages.error(
             request,
             "La cantidad debe ser mayor que cero. "
@@ -73,6 +103,7 @@ def actualizar_carrito(request, producto_id):
 
     if cantidad > producto.stock:
         carrito.definir(request, producto_id, producto.stock)
+        _limpiar_cantidad_invalida(request, producto_id)
         messages.warning(
             request,
             f"Solo hay {producto.stock} unidades disponibles; "
@@ -80,6 +111,7 @@ def actualizar_carrito(request, producto_id):
         )
     else:
         carrito.definir(request, producto_id, cantidad)
+        _limpiar_cantidad_invalida(request, producto_id)
         messages.success(request, "Se actualizó la cantidad.")
 
     return redirect("ver_carrito")
@@ -88,6 +120,7 @@ def actualizar_carrito(request, producto_id):
 @require_POST
 def quitar_del_carrito(request, producto_id):
     carrito.retirar(request, producto_id)
+    _limpiar_cantidad_invalida(request, producto_id)
     messages.info(request, "Producto retirado del carrito.")
     return redirect("ver_carrito")
 
@@ -95,6 +128,13 @@ def quitar_del_carrito(request, producto_id):
 @login_required
 def finalizar_pedido(request):
     lineas, total = carrito.resumen(request)
+
+    if _ids_cantidad_invalida(request, lineas):
+        messages.error(
+            request,
+            "No puedes continuar: corrige la cantidad del producto o quítalo del carrito.",
+        )
+        return redirect("ver_carrito")
 
     if not lineas:
         messages.warning(request, "Tu carrito está vacío.")

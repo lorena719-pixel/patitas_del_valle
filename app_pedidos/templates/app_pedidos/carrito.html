@@ -71,9 +71,20 @@
         <a class="btn btn-outline-secondary" href="{% url 'lista_productos' %}">
           Seguir comprando
         </a>
-        <a class="btn btn-success" href="{% url 'finalizar_pedido' %}">
-          Continuar con el pedido
-        </a>
+        {% if hay_cantidades_invalidas %}
+          <button
+            class="btn btn-success"
+            type="button"
+            disabled
+            title="Corrige la cantidad o quita el producto para continuar."
+          >
+            Corrige la cantidad para continuar
+          </button>
+        {% else %}
+          <a class="btn btn-success" href="{% url 'finalizar_pedido' %}">
+            Continuar con el pedido
+          </a>
+        {% endif %}
       </div>
 
       <p class="h4 mb-0">
