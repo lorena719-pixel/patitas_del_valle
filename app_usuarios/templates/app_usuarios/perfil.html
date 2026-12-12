@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block titulo %}Mi perfil{% endblock %}
+
+{% block contenido %}
+<header class="mb-4">
+  <h1 class="h3">Mi perfil</h1>
+  <p class="text-muted mb-0">Consulta tus datos y administra tus mascotas.</p>
+</header>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <section class="card border-0 shadow-sm h-100">
+      <div class="card-body p-4">
+        <h2 class="h5 mb-3">{{ user.get_full_name|default:user.username }}</h2>
+        <dl class="mb-0">
+          <dt>Usuario</dt>
+          <dd>{{ user.username }}</dd>
+
+          <dt>Correo</dt>
+          <dd>{{ user.email|default:"Sin registrar" }}</dd>
+
+          <dt>Teléfono</dt>
+          <dd>{{ perfil.telefono|default:"Sin registrar" }}</dd>
+
+          <dt>Dirección</dt>
+          <dd>{{ perfil.direccion|default:"Sin registrar" }}</dd>
+
+          <dt>Barrio</dt>
+          <dd class="mb-0">{{ perfil.barrio|default:"Sin registrar" }}</dd>
+        </dl>
+      </div>
+    </section>
+  </div>
+
+  <div class="col-lg-7">
+    <section class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
+          <h2 class="h5 mb-0">Mis mascotas</h2>
+          <a class="btn btn-success btn-sm" href="{% url 'nueva_mascota' %}">
+            Agregar mascota
+          </a>
+        </div>
+
+        <div class="list-group list-group-flush">
+          {% for mascota in mascotas %}
+            <article class="list-group-item px-0">
+              <strong>{{ mascota.nombre }}</strong>
+              <span>· {{ mascota.get_especie_display }}</span>
+              {% if mascota.raza %}
+                <span>· {{ mascota.raza }}</span>
+              {% endif %}
+              <span>· {{ mascota.edad_anios }} año(s)</span>
+            </article>
+          {% empty %}
+            <p class="text-muted mb-0">
+              Todavía no has agregado mascotas a tu perfil.
+            </p>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
