@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
+{% get_static_prefix as STATIC_PREFIX %}
 
 {% block titulo %}Catálogo{% endblock %}
 
@@ -63,7 +64,7 @@
         {% if producto.imagen %}
           <img
             class="card-img-top imagen-producto"
-            src="{% static 'img/'|add:producto.imagen.name %}"
+            src="{{ STATIC_PREFIX }}img/{{ producto.imagen.name }}"
             alt="{{ producto.nombre }}"
           >
         {% else %}

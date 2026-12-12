@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
+{% get_static_prefix as STATIC_PREFIX %}
 
 {% block titulo %}Servicios{% endblock %}
 
@@ -16,7 +17,7 @@
         {% if servicio.imagen %}
           <img
             class="imagen-servicio"
-            src="{% static 'img/'|add:servicio.imagen.name %}"
+            src="{{ STATIC_PREFIX }}img/{{ servicio.imagen.name }}"
             alt="{{ servicio.nombre }}"
           >
         {% else %}

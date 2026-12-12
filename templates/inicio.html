@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
+{% get_static_prefix as STATIC_PREFIX %}
 
 {% block titulo %}Inicio{% endblock %}
 
@@ -55,7 +56,7 @@
           {% if producto.imagen %}
             <img
               class="card-img-top imagen-producto"
-              src="{% static 'img/'|add:producto.imagen.name %}"
+              src="{{ STATIC_PREFIX }}img/{{ producto.imagen.name }}"
               alt="{{ producto.nombre }}"
             >
           {% else %}
@@ -93,7 +94,7 @@
           {% if servicio.imagen %}
             <img
               class="imagen-servicio"
-              src="{% static 'img/'|add:servicio.imagen.name %}"
+              src="{{ STATIC_PREFIX }}img/{{ servicio.imagen.name }}"
               alt="{{ servicio.nombre }}"
             >
           {% endif %}
