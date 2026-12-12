@@ -10,25 +10,36 @@
 
 <div class="row g-3">
   {% for servicio in servicios %}
-    <div class="col-md-6 col-lg-4">
+    <div class="col-sm-6 col-lg-4">
       <article class="card tarjeta-servicio h-100">
-        <div class="card-body">
-          <span class="badge etiqueta mb-2">{{ servicio.get_tipo_display }}</span>
-          <h2 class="h5 card-title">{{ servicio.nombre }}</h2>
-          <p class="card-text">
-            {{ servicio.descripcion|default:"Consulta los detalles con nuestro equipo." }}
-          </p>
-          <div class="d-flex justify-content-between align-items-center mt-3">
-            <strong class="precio">${{ servicio.precio|floatformat:0 }}</strong>
+        {% if servicio.imagen %}
+          <img
+            class="imagen-servicio"
+            src="{{ servicio.imagen.url }}"
+            alt="{{ servicio.nombre }}"
+          >
+        {% else %}
+          <div class="sin-imagen" aria-label="Servicio sin fotografía">🐾</div>
+        {% endif %}
+
+        <div class="card-body d-flex flex-column">
+          <span class="badge etiqueta align-self-start mb-2">
+            {{ servicio.get_tipo_display }}
+          </span>
+
+          <h2 class="h5">{{ servicio.nombre }}</h2>
+          <p>{{ servicio.descripcion }}</p>
+
+          <div class="d-flex justify-content-between align-items-center mt-auto">
+            <span class="precio">${{ servicio.precio|floatformat:0 }}</span>
             <span class="text-muted">{{ servicio.duracion_minutos }} min</span>
           </div>
-          {# En la fase de agenda agregaremos la acción para reservar. #}
         </div>
       </article>
     </div>
   {% empty %}
     <div class="col-12">
-      <p class="alert alert-light mb-0">Todavía no hay servicios publicados.</p>
+      <p class="alert alert-light">En este momento no hay servicios disponibles.</p>
     </div>
   {% endfor %}
 </div>

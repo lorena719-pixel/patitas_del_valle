@@ -399,3 +399,10 @@ body {
     height: 40px;
   }
 }
+.imagen-servicio {
+  display: block;
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  object-position: center;
+}
