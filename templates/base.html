@@ -38,6 +38,14 @@
             <a class="nav-link" href="{% url 'lista_productos' %}">Productos</a>
           </li>
           <li class="nav-item">
+            <a class="nav-link" href="{% url 'ver_carrito' %}">
+              Carrito
+              <span class="badge rounded-pill text-bg-info">
+                {{ carrito_total_unidades }}
+              </span>
+            </a>
+          </li>
+          <li class="nav-item">
             <a class="nav-link" href="{% url 'lista_servicios' %}">Servicios</a>
           </li>
 

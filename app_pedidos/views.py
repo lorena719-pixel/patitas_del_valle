@@ -1,13 +1,12 @@
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from app_catalogo.models import Producto
+
 from . import carrito
-
-from django.contrib.auth.decorators import login_required
-from django.db import transaction
-
 from .models import DetallePedido, Pedido
 
 
@@ -77,6 +76,7 @@ def quitar_del_carrito(request, producto_id):
     messages.info(request, "Producto retirado del carrito.")
     return redirect("ver_carrito")
 
+
 @login_required
 def finalizar_pedido(request):
     lineas, total = carrito.resumen(request)
@@ -98,7 +98,11 @@ def finalizar_pedido(request):
     }
 
     if request.method == "GET":
-        return render(request, "app_pedidos/confirmar_pedido.html", contexto)
+        return render(
+            request,
+            "app_pedidos/confirmar_pedido.html",
+            contexto,
+        )
 
     direccion = contexto["direccion"].strip()
     notas = contexto["notas"].strip()
@@ -106,11 +110,19 @@ def finalizar_pedido(request):
 
     if not direccion:
         messages.error(request, "Escribe la dirección de entrega.")
-        return render(request, "app_pedidos/confirmar_pedido.html", contexto)
+        return render(
+            request,
+            "app_pedidos/confirmar_pedido.html",
+            contexto,
+        )
 
     if metodo_pago not in dict(Pedido.METODOS_PAGO):
         messages.error(request, "Selecciona un método de pago válido.")
-        return render(request, "app_pedidos/confirmar_pedido.html", contexto)
+        return render(
+            request,
+            "app_pedidos/confirmar_pedido.html",
+            contexto,
+        )
 
     ids_productos = [linea["producto"].id for linea in lineas]
 
@@ -129,8 +141,8 @@ def finalizar_pedido(request):
             if producto is None or producto.stock < linea["cantidad"]:
                 messages.error(
                     request,
-                    "Un producto ya no está disponible en la cantidad solicitada. "
-                    "Revisa tu carrito.",
+                    "Un producto ya no está disponible en la cantidad "
+                    "solicitada. Revisa tu carrito.",
                 )
                 return redirect("ver_carrito")
 
@@ -168,7 +180,9 @@ def finalizar_pedido(request):
 
     carrito.limpiar(request)
     messages.success(request, f"Tu pedido #{pedido.id} quedó registrado.")
-    return redirect("lista_productos")
+    return redirect("mis_pedidos")
+
+
 @login_required
 def mis_pedidos(request):
     pedidos = (
