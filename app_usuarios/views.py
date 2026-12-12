@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth import authenticate, get_user_model, login as iniciar_sesion_django
 from django.contrib.auth import logout as cerrar_sesion_django
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
@@ -9,7 +10,7 @@ from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
-from .models import Perfil
+from .models import Mascota, Perfil
 from .permisos import asegurar_roles
 
 
@@ -27,7 +28,6 @@ CAMPOS_FORMULARIO = (
 def validar_registro(datos, clave, confirmacion):
     Usuario = get_user_model()
     errores = []
-
     nombre_usuario = datos["username"]
     correo = datos["email"]
 
@@ -49,8 +49,7 @@ def validar_registro(datos, clave, confirmacion):
         if Usuario.objects.filter(email__iexact=correo).exists():
             errores.append("Ya existe una cuenta con ese correo electrónico.")
 
-    telefono = datos["telefono"]
-    if telefono and not telefono.isdigit():
+    if datos["telefono"] and not datos["telefono"].isdigit():
         errores.append("El teléfono debe contener solo números.")
 
     if clave != confirmacion:
@@ -137,12 +136,12 @@ def iniciar_sesion(request):
             iniciar_sesion_django(request, usuario)
             messages.success(request, "Has iniciado sesión correctamente.")
 
-            destino_valido = url_has_allowed_host_and_scheme(
+            destino_seguro = url_has_allowed_host_and_scheme(
                 destino,
                 allowed_hosts={request.get_host()},
                 require_https=request.is_secure(),
             )
-            if destino and destino_valido:
+            if destino and destino_seguro:
                 return redirect(destino)
             return redirect("inicio")
 
@@ -158,3 +157,69 @@ def cerrar_sesion(request):
     cerrar_sesion_django(request)
     messages.info(request, "Has cerrado sesión.")
     return redirect("inicio")
+
+
+@login_required
+def perfil(request):
+    perfil_cliente, _ = Perfil.objects.get_or_create(usuario=request.user)
+    mascotas = Mascota.objects.filter(
+        propietario=request.user
+    ).order_by("nombre")
+
+    return render(
+        request,
+        "app_usuarios/perfil.html",
+        {"perfil": perfil_cliente, "mascotas": mascotas},
+    )
+
+
+@login_required
+def nueva_mascota(request):
+    datos = {
+        "nombre": "",
+        "especie": "PERRO",
+        "raza": "",
+        "edad_anios": "1",
+    }
+    errores = []
+
+    if request.method == "POST":
+        datos = {
+            campo: request.POST.get(campo, "").strip()
+            for campo in ("nombre", "especie", "raza", "edad_anios")
+        }
+
+        especies_validas = {codigo for codigo, _ in Mascota.ESPECIES}
+        if not datos["nombre"]:
+            errores.append("Escribe el nombre de la mascota.")
+        if datos["especie"] not in especies_validas:
+            errores.append("Selecciona una especie válida.")
+
+        try:
+            edad = int(datos["edad_anios"])
+            if not 0 <= edad <= 40:
+                errores.append("La edad debe estar entre 0 y 40 años.")
+        except ValueError:
+            edad = None
+            errores.append("La edad debe ser un número entero.")
+
+        if not errores:
+            Mascota.objects.create(
+                propietario=request.user,
+                nombre=datos["nombre"],
+                especie=datos["especie"],
+                raza=datos["raza"],
+                edad_anios=edad,
+            )
+            messages.success(request, "La mascota quedó registrada.")
+            return redirect("perfil")
+
+    return render(
+        request,
+        "app_usuarios/mascota_form.html",
+        {
+            "errores": errores,
+            "datos": datos,
+            "especies": Mascota.ESPECIES,
+        },
+    )
