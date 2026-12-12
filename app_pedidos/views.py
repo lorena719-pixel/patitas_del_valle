@@ -3,8 +3,12 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from app_catalogo.models import Producto
-
 from . import carrito
+
+from django.contrib.auth.decorators import login_required
+from django.db import transaction
+
+from .models import DetallePedido, Pedido
 
 
 def ver_carrito(request):
@@ -72,3 +76,96 @@ def quitar_del_carrito(request, producto_id):
     carrito.retirar(request, producto_id)
     messages.info(request, "Producto retirado del carrito.")
     return redirect("ver_carrito")
+
+@login_required
+def finalizar_pedido(request):
+    lineas, total = carrito.resumen(request)
+
+    if not lineas:
+        messages.warning(request, "Tu carrito está vacío.")
+        return redirect("ver_carrito")
+
+    contexto = {
+        "lineas": lineas,
+        "total": total,
+        "metodos_pago": Pedido.METODOS_PAGO,
+        "direccion": request.POST.get("direccion", ""),
+        "notas": request.POST.get("notas", ""),
+        "metodo_pago_seleccionado": request.POST.get(
+            "metodo_pago",
+            "CONTRAENTREGA",
+        ),
+    }
+
+    if request.method == "GET":
+        return render(request, "app_pedidos/confirmar_pedido.html", contexto)
+
+    direccion = contexto["direccion"].strip()
+    notas = contexto["notas"].strip()
+    metodo_pago = contexto["metodo_pago_seleccionado"]
+
+    if not direccion:
+        messages.error(request, "Escribe la dirección de entrega.")
+        return render(request, "app_pedidos/confirmar_pedido.html", contexto)
+
+    if metodo_pago not in dict(Pedido.METODOS_PAGO):
+        messages.error(request, "Selecciona un método de pago válido.")
+        return render(request, "app_pedidos/confirmar_pedido.html", contexto)
+
+    ids_productos = [linea["producto"].id for linea in lineas]
+
+    with transaction.atomic():
+        productos_bloqueados = {
+            producto.id: producto
+            for producto in Producto.objects.select_for_update().filter(
+                id__in=ids_productos,
+                disponible=True,
+            )
+        }
+
+        for linea in lineas:
+            producto = productos_bloqueados.get(linea["producto"].id)
+
+            if producto is None or producto.stock < linea["cantidad"]:
+                messages.error(
+                    request,
+                    "Un producto ya no está disponible en la cantidad solicitada. "
+                    "Revisa tu carrito.",
+                )
+                return redirect("ver_carrito")
+
+        total_actual = sum(
+            (
+                productos_bloqueados[linea["producto"].id].precio
+                * linea["cantidad"]
+                for linea in lineas
+            ),
+            start=0,
+        )
+
+        pedido = Pedido.objects.create(
+            cliente=request.user,
+            metodo_pago=metodo_pago,
+            direccion_envio=direccion,
+            notas=notas,
+            total=total_actual,
+        )
+
+        for linea in lineas:
+            producto = productos_bloqueados[linea["producto"].id]
+            cantidad = linea["cantidad"]
+
+            DetallePedido.objects.create(
+                pedido=pedido,
+                producto=producto,
+                nombre_producto=producto.nombre,
+                precio_unitario=producto.precio,
+                cantidad=cantidad,
+            )
+
+            producto.stock -= cantidad
+            producto.save(update_fields=["stock"])
+
+    carrito.limpiar(request)
+    messages.success(request, f"Tu pedido #{pedido.id} quedó registrado.")
+    return redirect("lista_productos")

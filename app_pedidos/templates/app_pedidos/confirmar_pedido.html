@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block titulo %}Confirmar pedido{% endblock %}
+
+{% block contenido %}
+<section class="container py-4">
+  <h1 class="mb-4">Confirmar pedido</h1>
+
+  <div class="card tarjeta-servicio mb-4">
+    <div class="card-body">
+      <h2 class="h5">Resumen de tu compra</h2>
+
+      <ul class="list-group list-group-flush mb-3">
+        {% for linea in lineas %}
+          <li class="list-group-item d-flex justify-content-between gap-3">
+            <span>{{ linea.cantidad }} × {{ linea.producto.nombre }}</span>
+            <span>${{ linea.subtotal|floatformat:0 }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+
+      <p class="h5 text-end mb-0">
+        Total: <span class="precio">${{ total|floatformat:0 }}</span>
+      </p>
+    </div>
+  </div>
+
+  <form method="post" action="{% url 'finalizar_pedido' %}" class="card">
+    {% csrf_token %}
+
+    <div class="card-body">
+      <div class="mb-3">
+        <label class="form-label" for="direccion">Dirección de entrega</label>
+        <input
+          class="form-control"
+          type="text"
+          id="direccion"
+          name="direccion"
+          maxlength="200"
+          value="{{ direccion }}"
+          required
+        >
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="metodo_pago">Método de pago</label>
+        <select class="form-select" id="metodo_pago" name="metodo_pago" required>
+          {% for codigo, etiqueta in metodos_pago %}
+            <option
+              value="{{ codigo }}"
+              {% if metodo_pago_seleccionado == codigo %}selected{% endif %}
+            >
+              {{ etiqueta }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label" for="notas">Notas para la entrega (opcional)</label>
+        <textarea
+          class="form-control"
+          id="notas"
+          name="notas"
+          maxlength="200"
+          rows="3"
+        >{{ notas }}</textarea>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2">
+        <button class="btn btn-success" type="submit">
+          Confirmar compra
+        </button>
+        <a class="btn btn-outline-secondary" href="{% url 'ver_carrito' %}">
+          Volver al carrito
+        </a>
+      </div>
+    </div>
+  </form>
+</section>
+{% endblock %}
