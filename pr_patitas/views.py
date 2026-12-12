@@ -22,3 +22,11 @@ def inicio(request):
             "servicios": servicios_activos,
         },
     )
+
+
+def pagina_no_encontrada(request, exception):
+    return render(request, "404.html", status=404)
+
+
+def pagina_error_servidor(request):
+    return render(request, "500.html", status=500)

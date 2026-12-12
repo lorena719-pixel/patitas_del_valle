@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block titulo %}Página no encontrada{% endblock %}
+
+{% block contenido %}
+<section class="text-center py-5">
+  <p class="display-1 fw-bold text-info mb-0">404</p>
+  <h1 class="h3">No encontramos esa página</h1>
+  <p class="text-muted">
+    La dirección puede estar escrita incorrectamente o la página ya no existe.
+  </p>
+  <a class="btn btn-primary" href="{% url 'inicio' %}">Volver al inicio</a>
+  <a class="btn btn-outline-primary" href="{% url 'lista_productos' %}">
+    Ver productos
+  </a>
+</section>
+{% endblock %}

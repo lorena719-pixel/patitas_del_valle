@@ -20,5 +20,8 @@ urlpatterns = [
     path("agenda/", include("app_agenda.urls")),
 ]
 
+handler404 = "pr_patitas.views.pagina_no_encontrada"
+handler500 = "pr_patitas.views.pagina_error_servidor"
+
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

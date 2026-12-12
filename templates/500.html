@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block titulo %}Error del servidor{% endblock %}
+
+{% block contenido %}
+<section class="text-center py-5">
+  <p class="display-1 fw-bold text-info mb-0">500</p>
+  <h1 class="h3">Tuvimos un inconveniente</h1>
+  <p class="text-muted">
+    No pudimos completar la solicitud. Intenta nuevamente en un momento.
+  </p>
+  <a class="btn btn-primary" href="{% url 'inicio' %}">Volver al inicio</a>
+</section>
+{% endblock %}
