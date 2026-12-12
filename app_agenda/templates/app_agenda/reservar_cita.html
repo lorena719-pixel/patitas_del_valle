@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block titulo %}Solicitar cita{% endblock %}
+
+{% block contenido %}
+<section class="container py-4">
+  <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+    <div>
+      <h1 class="mb-1">Solicitar una cita</h1>
+      <p class="text-muted mb-0">
+        Elige tu mascota, el servicio y una fecha futura.
+      </p>
+    </div>
+    <a class="btn btn-outline-primary" href="{% url 'mis_citas' %}">
+      Mis citas
+    </a>
+  </div>
+
+  {% if not mascotas %}
+    <div class="alert alert-warning">
+      Primero agrega una mascota a tu perfil para solicitar una cita.
+    </div>
+  {% elif not servicios %}
+    <div class="alert alert-warning">
+      En este momento no hay servicios disponibles para reservar.
+    </div>
+  {% else %}
+    <form method="post" class="card tarjeta-servicio">
+      {% csrf_token %}
+
+      <div class="card-body">
+        <div class="mb-3">
+          <label class="form-label" for="mascota">Mascota</label>
+          <select class="form-select" id="mascota" name="mascota" required>
+            <option value="">Selecciona tu mascota</option>
+            {% for mascota in mascotas %}
+              <option
+                value="{{ mascota.id }}"
+                {% if mascota_seleccionada == mascota.id|stringformat:"s" %}selected{% endif %}
+              >
+                {{ mascota.nombre }} — {{ mascota.get_especie_display }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="servicio">Servicio</label>
+          <select class="form-select" id="servicio" name="servicio" required>
+            <option value="">Selecciona un servicio</option>
+            {% for servicio in servicios %}
+              <option
+                value="{{ servicio.id }}"
+                {% if servicio_seleccionado == servicio.id|stringformat:"s" %}selected{% endif %}
+              >
+                {{ servicio.nombre }} — ${{ servicio.precio|floatformat:0 }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="fecha_hora">Fecha y hora</label>
+          <input
+            class="form-control"
+            type="datetime-local"
+            id="fecha_hora"
+            name="fecha_hora"
+            value="{{ fecha_hora }}"
+            required
+          >
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label" for="observaciones">
+            Observaciones (opcional)
+          </label>
+          <textarea
+            class="form-control"
+            id="observaciones"
+            name="observaciones"
+            maxlength="200"
+            rows="3"
+          >{{ observaciones }}</textarea>
+        </div>
+
+        <button class="btn btn-success" type="submit">
+          Solicitar cita
+        </button>
+      </div>
+    </form>
+  {% endif %}
+</section>
+{% endblock %}
