@@ -55,7 +55,7 @@
           {% if producto.imagen %}
             <img
               class="card-img-top imagen-producto"
-              src="{{ producto.imagen.url }}"
+              src="{% static 'img/'|add:producto.imagen.name %}"
               alt="{{ producto.nombre }}"
             >
           {% else %}
@@ -93,7 +93,7 @@
           {% if servicio.imagen %}
             <img
               class="imagen-servicio"
-              src="{{ servicio.imagen.url }}"
+              src="{% static 'img/'|add:servicio.imagen.name %}"
               alt="{{ servicio.nombre }}"
             >
           {% endif %}

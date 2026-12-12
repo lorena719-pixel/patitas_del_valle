@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block titulo %}Servicios{% endblock %}
 
@@ -15,7 +16,7 @@
         {% if servicio.imagen %}
           <img
             class="imagen-servicio"
-            src="{{ servicio.imagen.url }}"
+            src="{% static 'img/'|add:servicio.imagen.name %}"
             alt="{{ servicio.nombre }}"
           >
         {% else %}

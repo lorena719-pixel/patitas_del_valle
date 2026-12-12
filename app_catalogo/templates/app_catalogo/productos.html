@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block titulo %}Catálogo{% endblock %}
 
@@ -62,7 +63,7 @@
         {% if producto.imagen %}
           <img
             class="card-img-top imagen-producto"
-            src="{{ producto.imagen.url }}"
+            src="{% static 'img/'|add:producto.imagen.name %}"
             alt="{{ producto.nombre }}"
           >
         {% else %}
