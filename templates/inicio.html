@@ -18,13 +18,18 @@
         Consultas, vacunación, laboratorio clínico y atención veterinaria en un solo lugar.
       </p>
 
-      <div class="d-flex gap-2 flex-wrap mb-4">
+      <div class="hero-acciones">
         <a class="btn btn-primary" href="{% url 'lista_productos' %}">
           Ver productos
         </a>
         <a class="btn btn-outline-primary" href="{% url 'lista_servicios' %}">
           Conocer servicios
         </a>
+      </div>
+
+      <div class="hero-beneficios">
+        <span>Cuidado para toda la familia</span>
+        <span>Atención con cita</span>
       </div>
     </div>
 
@@ -33,19 +38,12 @@
         src="{% static 'img/portada-mascotas.jpeg' %}"
         alt="Un perro y un gato juntos"
       >
-      <div class="hero-badge">
-        <span aria-hidden="true">💙</span>
-        <div>
-          <small>Cuidado para</small>
-          <strong>toda la familia</strong>
-        </div>
-      </div>
     </div>
   </div>
 </section>
 
 <section class="mb-5">
-  <div class="d-flex justify-content-between align-items-center mb-3">
+  <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
     <h2 class="h4 mb-0">Productos destacados</h2>
     <a href="{% url 'lista_productos' %}">Ver catálogo</a>
   </div>
@@ -66,10 +64,7 @@
 
           <div class="card-body">
             <h3 class="h6">{{ producto.nombre }}</h3>
-            <p class="precio mb-0">${{ producto.precio|floatformat:0 }}</p>
-          </div>
-
-          <div class="card-body pt-0">
+            <p class="precio mb-3">${{ producto.precio|floatformat:0 }}</p>
             <a
               class="btn btn-sm btn-success"
               href="{% url 'detalle_producto' producto.id %}"
@@ -85,16 +80,24 @@
   </div>
 </section>
 
-<section>
-  <div class="d-flex justify-content-between align-items-center mb-3">
+<section class="mb-4">
+  <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
     <h2 class="h4 mb-0">Servicios</h2>
     <a href="{% url 'lista_servicios' %}">Ver todos</a>
   </div>
 
   <div class="row g-3">
     {% for servicio in servicios %}
-      <div class="col-md-4">
+      <div class="col-md-6 col-lg-4">
         <article class="card tarjeta-servicio h-100">
+          {% if servicio.imagen %}
+            <img
+              class="imagen-servicio"
+              src="{{ servicio.imagen.url }}"
+              alt="{{ servicio.nombre }}"
+            >
+          {% endif %}
+
           <div class="card-body">
             <span class="badge etiqueta mb-2">{{ servicio.get_tipo_display }}</span>
             <h3 class="h6">{{ servicio.nombre }}</h3>
