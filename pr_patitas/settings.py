@@ -161,3 +161,20 @@ SESSION_COOKIE_AGE = 7 * 24 * 60 * 60
 USE_THOUSAND_SEPARATOR = True
 
 WHITENOISE_MANIFEST_STRICT = False
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+        },
+    },
+    "loggers": {
+        "django.request": {
+            "handlers": ["console"],
+            "level": "ERROR",
+            "propagate": False,
+        },
+    },
+}
