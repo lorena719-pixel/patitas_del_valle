@@ -18,14 +18,19 @@ ANTICIPACION_MINIMA = timedelta(hours=1)
 MINUTOS_VALIDOS = (0, 30)
 
 
-def validar_cita(servicio, mascota, fecha_texto):
+def validar_cita(servicios, mascota, fecha_texto):
     errores = []
+
+    if isinstance(servicios, Servicio):
+        servicios = [servicios]
+    else:
+        servicios = list(servicios)
 
     if mascota is None:
         errores.append("Selecciona una de tus mascotas.")
 
-    if servicio is None:
-        errores.append("Selecciona un servicio disponible.")
+    if not servicios:
+        errores.append("Selecciona uno o más servicios disponibles.")
 
     try:
         fecha_hora = datetime.fromisoformat(fecha_texto)
@@ -54,15 +59,16 @@ def validar_cita(servicio, mascota, fecha_texto):
     if fecha_hora < timezone.now() + ANTICIPACION_MINIMA:
         errores.append("Solicita la cita con al menos una hora de anticipación.")
 
-    if servicio is not None:
+    if servicios:
         horario_ocupado = Cita.objects.filter(
-            servicio=servicio,
             fecha_hora=fecha_hora,
             estado__in=("SOLICITADA", "CONFIRMADA"),
-        ).exists()
+        ).filter(servicios__in=servicios).exists()
 
         if horario_ocupado:
-            errores.append("Ese horario ya está reservado para este servicio.")
+            errores.append(
+                "Ese horario ya está reservado para uno de los servicios seleccionados."
+            )
 
     return fecha_hora, errores
 
@@ -77,13 +83,18 @@ def reservar_cita(request):
         activo=True,
     ).order_by("tipo", "nombre")
 
+    servicios_seleccionados = request.POST.getlist("servicios")
+    if not servicios_seleccionados and request.POST.get("servicio"):
+        # Acepta envíos antiguos de una sola opción durante la transición.
+        servicios_seleccionados = [request.POST["servicio"]]
+
     contexto = {
         "mascotas": mascotas,
         "servicios": servicios,
         "fecha_hora": request.POST.get("fecha_hora", ""),
         "observaciones": request.POST.get("observaciones", ""),
         "mascota_seleccionada": request.POST.get("mascota", ""),
-        "servicio_seleccionado": request.POST.get("servicio", ""),
+        "servicios_seleccionados": servicios_seleccionados,
         "errores": [],
     }
 
@@ -94,27 +105,33 @@ def reservar_cita(request):
         pk=request.POST.get("mascota"),
     ).first()
 
-    servicio = servicios.filter(
-        pk=request.POST.get("servicio"),
-    ).first()
+    servicios_seleccionados = list(
+        dict.fromkeys(servicios_seleccionados)
+    )
+    servicios_elegidos = list(
+        servicios.filter(pk__in=servicios_seleccionados)
+    )
 
     fecha_hora, errores = validar_cita(
-        servicio,
+        servicios_elegidos,
         mascota,
         contexto["fecha_hora"],
     )
+
+    if len(servicios_elegidos) != len(servicios_seleccionados):
+        errores.append("Selecciona solo servicios disponibles.")
 
     if errores:
         contexto["errores"] = errores
         return render(request, "app_agenda/reservar_cita.html", contexto)
 
-    Cita.objects.create(
+    cita = Cita.objects.create(
         cliente=request.user,
         mascota=mascota,
-        servicio=servicio,
         fecha_hora=fecha_hora,
         observaciones=contexto["observaciones"].strip()[:200],
     )
+    cita.servicios.set(servicios_elegidos)
 
     messages.success(request, "Tu solicitud de cita quedó registrada.")
     return redirect("mis_citas")
@@ -125,7 +142,8 @@ def mis_citas(request):
     citas = (
         Cita.objects
         .filter(cliente=request.user)
-        .select_related("mascota", "servicio")
+        .select_related("mascota")
+        .prefetch_related("servicios")
     )
 
     return render(

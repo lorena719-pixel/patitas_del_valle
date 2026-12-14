@@ -19,7 +19,10 @@ class Cita(models.Model):
         related_name="citas",
     )
     mascota = models.ForeignKey(Mascota, on_delete=models.CASCADE)
-    servicio = models.ForeignKey(Servicio, on_delete=models.PROTECT)
+    servicios = models.ManyToManyField(
+        Servicio,
+        related_name="citas",
+    )
     fecha_hora = models.DateTimeField(verbose_name="Fecha y hora")
     estado = models.CharField(
         max_length=10,
@@ -33,7 +36,17 @@ class Cita(models.Model):
         ordering = ["fecha_hora"]
 
     def __str__(self):
+        nombres_servicios = ", ".join(
+            self.servicios.values_list("nombre", flat=True)
+        )
         return (
-            f"{self.servicio.nombre} - {self.mascota.nombre} - "
+            f"{nombres_servicios} - {self.mascota.nombre} - "
             f"{self.fecha_hora:%d/%m/%Y %H:%M}"
+        )
+
+    @property
+    def total_servicios(self):
+        return sum(
+            self.servicios.values_list("precio", flat=True),
+            start=0,
         )

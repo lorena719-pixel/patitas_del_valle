@@ -19,13 +19,20 @@
       <div class="card-body">
         <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
           <div>
-            <h2 class="h5 mb-1">{{ cita.servicio.nombre }}</h2>
+            <h2 class="h5 mb-1">Servicios agendados</h2>
+            <ul class="mb-2">
+              {% for servicio in cita.servicios.all %}
+                <li>
+                  {{ servicio.nombre }} — ${{ servicio.precio|floatformat:0 }}
+                </li>
+              {% endfor %}
+            </ul>
             <p class="mb-1"><strong>Mascota:</strong> {{ cita.mascota.nombre }}</p>
             <p class="mb-1">
               <strong>Fecha:</strong> {{ cita.fecha_hora|date:"d/m/Y H:i" }}
             </p>
             <p class="mb-0">
-              <strong>Valor:</strong> ${{ cita.servicio.precio|floatformat:0 }}
+              <strong>Total:</strong> ${{ cita.total_servicios|floatformat:0 }}
             </p>
           </div>
 
