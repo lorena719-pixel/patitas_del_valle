@@ -1,3 +1,4 @@
+from django.core.validators import MinValueValidator
 from django.db import models
 
 
@@ -25,7 +26,11 @@ class Categoria(models.Model):
 class Producto(models.Model):
     nombre = models.CharField(max_length=120)
     descripcion = models.TextField(blank=True, verbose_name="Descripción")
-    precio = models.DecimalField(max_digits=10, decimal_places=2)
+    precio = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        validators=[MinValueValidator(0.01)],
+    )
     stock = models.PositiveIntegerField(
         default=0,
         verbose_name="Unidades en inventario",
@@ -56,7 +61,11 @@ class Servicio(models.Model):
     nombre = models.CharField(max_length=120)
     tipo = models.CharField(max_length=12, choices=TIPOS)
     descripcion = models.TextField(blank=True, verbose_name="Descripción")
-    precio = models.DecimalField(max_digits=10, decimal_places=2)
+    precio = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        validators=[MinValueValidator(0.01)],
+    )
     duracion_minutos = models.PositiveIntegerField(
         default=60,
         verbose_name="Duración (minutos)",
