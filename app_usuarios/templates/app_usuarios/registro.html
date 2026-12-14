@@ -38,6 +38,7 @@
                 name="last_name"
                 value="{{ datos.last_name }}"
                 autocomplete="family-name"
+                required
               >
             </div>
 
@@ -61,6 +62,21 @@
                 id="email"
                 name="email"
                 value="{{ datos.email }}"
+                autocomplete="email"
+                required
+              >
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label" for="email_confirmacion">
+                Confirma el correo electrónico
+              </label>
+              <input
+                class="form-control"
+                type="email"
+                id="email_confirmacion"
+                name="email_confirmacion"
+                value="{{ datos.email_confirmacion }}"
                 autocomplete="email"
                 required
               >

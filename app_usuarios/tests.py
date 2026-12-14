@@ -29,6 +29,7 @@ class PruebasUsuarios(TestCase):
             "first_name": "Marina",
             "last_name": "Prueba",
             "email": f"{username}@example.test",
+            "email_confirmacion": f"{username}@example.test",
             "telefono": "3155551234",
             "direccion": "Calle de prueba 123",
             "barrio": "Centro",

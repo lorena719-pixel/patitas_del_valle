@@ -19,6 +19,7 @@ CAMPOS_FORMULARIO = (
     "first_name",
     "last_name",
     "email",
+    "email_confirmacion",
     "telefono",
     "direccion",
     "barrio",
@@ -41,20 +42,32 @@ def validar_registro(datos, clave, confirmacion):
     if not datos["first_name"]:
         errores.append("El nombre es obligatorio.")
 
-    try:
-        validate_email(correo)
-    except ValidationError:
-        errores.append("Escribe un correo electrónico válido.")
+    if not datos["last_name"]:
+        errores.append("El apellido es obligatorio.")
+
+    if not correo:
+        errores.append("El correo electrónico es obligatorio.")
     else:
-        if Usuario.objects.filter(email__iexact=correo).exists():
-            errores.append("Ya existe una cuenta con ese correo electrónico.")
+        try:
+            validate_email(correo)
+        except ValidationError:
+            errores.append("Escribe un correo electrónico válido.")
+        else:
+            if Usuario.objects.filter(email__iexact=correo).exists():
+                errores.append("Ya existe una cuenta con ese correo electrónico.")
+
+    correo_confirmacion = datos["email_confirmacion"]
+    if not correo_confirmacion:
+        errores.append("Confirma tu correo electrónico.")
+    elif correo and correo.casefold() != correo_confirmacion.casefold():
+        errores.append("Los correos electrónicos no coinciden.")
 
     if not datos["telefono"]:
         errores.append("El teléfono es obligatorio.")
     elif not datos["telefono"].isdigit():
         errores.append("El teléfono debe contener solo números.")
-    elif len(datos["telefono"]) > 15:
-        errores.append("El teléfono no puede superar 15 números.")
+    elif not 7 <= len(datos["telefono"]) <= 15:
+        errores.append("El teléfono debe tener entre 7 y 15 números.")
 
     if not datos["direccion"]:
         errores.append("La dirección es obligatoria.")
@@ -66,9 +79,14 @@ def validar_registro(datos, clave, confirmacion):
     elif len(datos["barrio"]) > 80:
         errores.append("El barrio no puede superar 80 caracteres.")
 
+    if not clave.strip():
+        errores.append("La contraseña es obligatoria y no puede contener solo espacios.")
+    if not confirmacion.strip():
+        errores.append("Confirma la contraseña.")
+
     if clave != confirmacion:
         errores.append("Las contraseñas no coinciden.")
-    else:
+    elif clave.strip():
         usuario_provisional = Usuario(
             username=nombre_usuario,
             first_name=datos["first_name"],
