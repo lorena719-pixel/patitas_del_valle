@@ -49,8 +49,22 @@ def validar_registro(datos, clave, confirmacion):
         if Usuario.objects.filter(email__iexact=correo).exists():
             errores.append("Ya existe una cuenta con ese correo electrónico.")
 
-    if datos["telefono"] and not datos["telefono"].isdigit():
+    if not datos["telefono"]:
+        errores.append("El teléfono es obligatorio.")
+    elif not datos["telefono"].isdigit():
         errores.append("El teléfono debe contener solo números.")
+    elif len(datos["telefono"]) > 15:
+        errores.append("El teléfono no puede superar 15 números.")
+
+    if not datos["direccion"]:
+        errores.append("La dirección es obligatoria.")
+    elif len(datos["direccion"]) > 200:
+        errores.append("La dirección no puede superar 200 caracteres.")
+
+    if not datos["barrio"]:
+        errores.append("El barrio es obligatorio.")
+    elif len(datos["barrio"]) > 80:
+        errores.append("El barrio no puede superar 80 caracteres.")
 
     if clave != confirmacion:
         errores.append("Las contraseñas no coinciden.")
@@ -96,17 +110,22 @@ def registro(request):
                     email=datos["email"],
                     password=clave,
                 )
+
                 Perfil.objects.create(
                     usuario=usuario,
                     telefono=datos["telefono"],
                     direccion=datos["direccion"],
                     barrio=datos["barrio"],
                 )
+
                 grupo_cliente, _ = asegurar_roles()
                 usuario.groups.add(grupo_cliente)
 
             iniciar_sesion_django(request, usuario)
-            messages.success(request, f"¡Bienvenido(a), {usuario.first_name}!")
+            messages.success(
+                request,
+                f"¡Bienvenido(a), {usuario.first_name}!",
+            )
             return redirect("inicio")
 
     return render(
@@ -143,6 +162,7 @@ def iniciar_sesion(request):
             )
             if destino and destino_seguro:
                 return redirect(destino)
+
             return redirect("inicio")
 
     return render(
@@ -193,10 +213,12 @@ def editar_perfil(request):
             errores.append("El teléfono debe contener solo números.")
         if len(datos["telefono"]) > 15:
             errores.append("El teléfono no puede superar 15 números.")
+
         if not datos["direccion"]:
             errores.append("Escribe tu dirección.")
         elif len(datos["direccion"]) > 200:
             errores.append("La dirección no puede superar 200 caracteres.")
+
         if not datos["barrio"]:
             errores.append("Escribe tu barrio.")
         elif len(datos["barrio"]) > 80:
@@ -235,7 +257,10 @@ def nueva_mascota(request):
             for campo in ("nombre", "especie", "raza", "edad_anios")
         }
 
-        especies_validas = {codigo for codigo, _ in Mascota.ESPECIES}
+        especies_validas = {
+            codigo for codigo, _ in Mascota.ESPECIES
+        }
+
         if not datos["nombre"]:
             errores.append("Escribe el nombre de la mascota.")
         if datos["especie"] not in especies_validas:
