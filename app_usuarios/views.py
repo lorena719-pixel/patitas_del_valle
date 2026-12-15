@@ -1,7 +1,11 @@
 import hashlib
 import hmac
+import json
+import logging
+import os
 import secrets
 import time
+from urllib.request import Request, urlopen
 
 from django.conf import settings
 from django.contrib import messages
@@ -14,7 +18,6 @@ from django.contrib.auth import logout as cerrar_sesion_django
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
-from django.core.mail import send_mail
 from django.core.validators import validate_email
 from django.db import transaction
 from django.shortcuts import redirect, render
@@ -24,6 +27,8 @@ from django.views.decorators.http import require_POST
 from .models import Mascota, Perfil
 from .permisos import asegurar_roles
 
+
+logger = logging.getLogger(__name__)
 
 CAMPOS_FORMULARIO = (
     "username",
@@ -35,6 +40,41 @@ CAMPOS_FORMULARIO = (
     "direccion",
     "barrio",
 )
+
+
+def enviar_correo_brevo(destinatario, asunto, mensaje):
+    api_key = os.environ.get("BREVO_API_KEY", "")
+    remitente = settings.DEFAULT_FROM_EMAIL
+
+    if not api_key:
+        raise RuntimeError("Falta configurar BREVO_API_KEY.")
+    if not remitente:
+        raise RuntimeError("Falta configurar el correo remitente.")
+
+    datos = {
+        "sender": {
+            "name": "Patitas del Valle",
+            "email": remitente,
+        },
+        "to": [{"email": destinatario}],
+        "subject": asunto,
+        "textContent": mensaje,
+    }
+
+    solicitud = Request(
+        "https://api.brevo.com/v3/smtp/email",
+        data=json.dumps(datos).encode("utf-8"),
+        headers={
+            "accept": "application/json",
+            "api-key": api_key,
+            "content-type": "application/json",
+        },
+        method="POST",
+    )
+
+    with urlopen(solicitud, timeout=20) as respuesta:
+        if respuesta.status not in (200, 201, 202):
+            raise RuntimeError("Brevo no aceptó el correo.")
 
 
 def validar_registro(datos, clave, confirmacion):
@@ -94,6 +134,7 @@ def validar_registro(datos, clave, confirmacion):
         errores.append(
             "La contraseña es obligatoria y no puede contener solo espacios."
         )
+
     if not confirmacion.strip():
         errores.append("Confirma la contraseña.")
 
@@ -201,29 +242,24 @@ def iniciar_sesion(request):
             }
 
             try:
-                enviado = send_mail(
+                enviar_correo_brevo(
+                    usuario.email,
                     "Código para iniciar sesión · Patitas del Valle",
                     (
                         f"Tu código para iniciar sesión es: {codigo}\n\n"
                         "Vence en 10 minutos. No lo compartas."
                     ),
-                    settings.DEFAULT_FROM_EMAIL,
-                    [usuario.email],
-                    fail_silently=False,
                 )
             except Exception:
+                logger.exception("Error al enviar el código de acceso con Brevo.")
                 request.session.pop("codigo_login", None)
                 error = (
                     "No pudimos enviar el código. Revisa la configuración "
                     "del correo e intenta de nuevo."
                 )
             else:
-                if enviado:
-                    request.session["ultimo_codigo_enviado"] = int(time.time())
-                    return redirect("verificar_codigo")
-
-                request.session.pop("codigo_login", None)
-                error = "No se pudo enviar el correo. Intenta de nuevo."
+                request.session["ultimo_codigo_enviado"] = int(time.time())
+                return redirect("verificar_codigo")
 
     return render(
         request,
