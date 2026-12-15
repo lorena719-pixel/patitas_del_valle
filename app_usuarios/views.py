@@ -1,9 +1,20 @@
+import hashlib
+import hmac
+import secrets
+import time
+
+from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth import authenticate, get_user_model, login as iniciar_sesion_django
+from django.contrib.auth import (
+    authenticate,
+    get_user_model,
+    login as iniciar_sesion_django,
+)
 from django.contrib.auth import logout as cerrar_sesion_django
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
+from django.core.mail import send_mail
 from django.core.validators import validate_email
 from django.db import transaction
 from django.shortcuts import redirect, render
@@ -80,7 +91,9 @@ def validar_registro(datos, clave, confirmacion):
         errores.append("El barrio no puede superar 80 caracteres.")
 
     if not clave.strip():
-        errores.append("La contraseña es obligatoria y no puede contener solo espacios.")
+        errores.append(
+            "La contraseña es obligatoria y no puede contener solo espacios."
+        )
     if not confirmacion.strip():
         errores.append("Confirma la contraseña.")
 
@@ -139,12 +152,11 @@ def registro(request):
                 grupo_cliente, _ = asegurar_roles()
                 usuario.groups.add(grupo_cliente)
 
-            iniciar_sesion_django(request, usuario)
             messages.success(
                 request,
-                f"¡Bienvenido(a), {usuario.first_name}!",
+                "Cuenta creada. Inicia sesión para recibir el código en tu correo.",
             )
-            return redirect("inicio")
+            return redirect("login")
 
     return render(
         request,
@@ -169,15 +181,123 @@ def iniciar_sesion(request):
 
         if usuario is None:
             error = "Usuario o contraseña incorrectos."
+        elif not usuario.email:
+            error = "Tu cuenta no tiene un correo registrado."
+        elif time.time() - request.session.get("ultimo_codigo_enviado", 0) < 60:
+            error = "Espera un minuto antes de solicitar otro código."
         else:
-            iniciar_sesion_django(request, usuario)
+            codigo = f"{secrets.randbelow(1_000_000):06d}"
+            codigo_hash = hashlib.sha256(
+                f"{settings.SECRET_KEY}:{codigo}".encode()
+            ).hexdigest()
+
+            request.session["codigo_login"] = {
+                "usuario_id": usuario.pk,
+                "hash": codigo_hash,
+                "vence": int(time.time()) + 600,
+                "intentos": 0,
+                "backend": usuario.backend,
+                "destino": destino,
+            }
+
+            try:
+                enviado = send_mail(
+                    "Código para iniciar sesión · Patitas del Valle",
+                    (
+                        f"Tu código para iniciar sesión es: {codigo}\n\n"
+                        "Vence en 10 minutos. No lo compartas."
+                    ),
+                    settings.DEFAULT_FROM_EMAIL,
+                    [usuario.email],
+                    fail_silently=False,
+                )
+            except Exception:
+                request.session.pop("codigo_login", None)
+                error = (
+                    "No pudimos enviar el código. Revisa la configuración "
+                    "del correo e intenta de nuevo."
+                )
+            else:
+                if enviado:
+                    request.session["ultimo_codigo_enviado"] = int(time.time())
+                    return redirect("verificar_codigo")
+
+                request.session.pop("codigo_login", None)
+                error = "No se pudo enviar el correo. Intenta de nuevo."
+
+    return render(
+        request,
+        "app_usuarios/login.html",
+        {"error": error, "siguiente": destino},
+    )
+
+
+def verificar_codigo(request):
+    pendiente = request.session.get("codigo_login")
+
+    if not pendiente:
+        messages.error(request, "Inicia sesión para solicitar un código.")
+        return redirect("login")
+
+    if time.time() > pendiente["vence"]:
+        request.session.pop("codigo_login", None)
+        messages.error(request, "El código venció. Inicia sesión para pedir otro.")
+        return redirect("login")
+
+    error = ""
+
+    if request.method == "POST":
+        codigo = request.POST.get("codigo", "").strip()
+        codigo_hash = hashlib.sha256(
+            f"{settings.SECRET_KEY}:{codigo}".encode()
+        ).hexdigest()
+
+        codigo_incorrecto = (
+            not codigo.isdigit()
+            or len(codigo) != 6
+            or not hmac.compare_digest(codigo_hash, pendiente["hash"])
+        )
+
+        if codigo_incorrecto:
+            pendiente["intentos"] += 1
+
+            if pendiente["intentos"] >= 5:
+                request.session.pop("codigo_login", None)
+                messages.error(
+                    request,
+                    "Se agotaron los intentos. Inicia sesión para pedir otro código.",
+                )
+                return redirect("login")
+
+            request.session["codigo_login"] = pendiente
+            error = "El código no es válido. Revisa el correo e intenta otra vez."
+        else:
+            Usuario = get_user_model()
+            usuario = Usuario.objects.filter(
+                pk=pendiente["usuario_id"],
+                is_active=True,
+            ).first()
+
+            request.session.pop("codigo_login", None)
+
+            if usuario is None:
+                messages.error(request, "No encontramos una cuenta activa.")
+                return redirect("login")
+
+            iniciar_sesion_django(
+                request,
+                usuario,
+                backend=pendiente["backend"],
+            )
             messages.success(request, "Has iniciado sesión correctamente.")
 
+            destino = pendiente.get("destino", "")
             destino_seguro = url_has_allowed_host_and_scheme(
                 destino,
                 allowed_hosts={request.get_host()},
                 require_https=request.is_secure(),
             )
+
             if destino and destino_seguro:
                 return redirect(destino)
 
@@ -185,8 +305,8 @@ def iniciar_sesion(request):
 
     return render(
         request,
-        "app_usuarios/login.html",
-        {"error": error, "siguiente": destino},
+        "app_usuarios/codigo_login.html",
+        {"error": error},
     )
 
 
