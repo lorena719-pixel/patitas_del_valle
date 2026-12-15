@@ -33,7 +33,6 @@
                   method="post"
                   action="{% url 'actualizar_carrito' linea.producto.id %}"
                   class="d-flex gap-2"
-                  novalidate
                 >
                   {% csrf_token %}
                   <input
@@ -41,6 +40,8 @@
                     type="number"
                     name="cantidad"
                     min="1"
+                    step="1"
+                    required
                     value="{{ linea.cantidad }}"
                     aria-label="Cantidad de {{ linea.producto.nombre }}"
                   >
@@ -72,6 +73,7 @@
         <a class="btn btn-outline-secondary" href="{% url 'lista_productos' %}">
           Seguir comprando
         </a>
+
         {% if hay_cantidades_invalidas %}
           <button
             class="btn btn-success"
@@ -82,7 +84,12 @@
             Corrige la cantidad para continuar
           </button>
         {% else %}
-          <a class="btn btn-success" href="{% url 'finalizar_pedido' %}">
+          <a
+            id="continuar-pedido"
+            class="btn btn-success"
+            href="{% url 'finalizar_pedido' %}"
+            aria-disabled="false"
+          >
             Continuar con el pedido
           </a>
         {% endif %}
@@ -92,6 +99,10 @@
         Total: <span class="precio">${{ total_carrito|floatformat:0 }}</span>
       </p>
     </div>
+
+    <p id="mensaje-cantidad-invalida" class="text-danger small mt-2" hidden>
+      Ingresa una cantidad entera mayor que cero para cada producto.
+    </p>
   {% else %}
     <div class="alert alert-info">
       El carrito está vacío por ahora.
@@ -101,4 +112,52 @@
     </a>
   {% endif %}
 </section>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const boton = document.getElementById("continuar-pedido");
+  const cantidades = document.querySelectorAll('input[name="cantidad"]');
+  const mensaje = document.getElementById("mensaje-cantidad-invalida");
+
+  if (!boton) return;
+
+  function revisarCantidades() {
+    const hayCantidadInvalida = Array.from(cantidades).some(function (campo) {
+      const valor = campo.value.trim();
+
+      return (
+        valor === "" ||
+        !Number.isInteger(Number(valor)) ||
+        Number(valor) < 1
+      );
+    });
+
+    boton.classList.toggle("disabled", hayCantidadInvalida);
+    boton.setAttribute("aria-disabled", String(hayCantidadInvalida));
+
+    if (hayCantidadInvalida) {
+      boton.setAttribute("tabindex", "-1");
+      mensaje.hidden = false;
+    } else {
+      boton.removeAttribute("tabindex");
+      mensaje.hidden = true;
+    }
+  }
+
+  cantidades.forEach(function (campo) {
+    campo.addEventListener("input", revisarCantidades);
+    campo.addEventListener("change", revisarCantidades);
+  });
+
+  boton.addEventListener("click", function (evento) {
+    revisarCantidades();
+
+    if (boton.getAttribute("aria-disabled") === "true") {
+      evento.preventDefault();
+    }
+  });
+
+  revisarCantidades();
+});
+</script>
 {% endblock %}

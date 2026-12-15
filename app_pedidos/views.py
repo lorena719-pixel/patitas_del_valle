@@ -14,15 +14,30 @@ CANTIDADES_INVALIDAS_KEY = "carrito_cantidades_invalidas"
 
 
 def _ids_cantidad_invalida(request, lineas=None):
-    ids = set(request.session.get(CANTIDADES_INVALIDAS_KEY, []))
-
+    ids = {
+        str(producto_id)
+        for producto_id in request.session.get(CANTIDADES_INVALIDAS_KEY, [])
+    }
     if lineas is not None:
-        ids_en_carrito = {str(linea["producto"].id) for linea in lineas}
+        ids_en_carrito = set ()
+
+        for linea in lineas:
+            producto = linea["producto"]
+            producto_id = str(producto.id)
+            ids_en_carrito.add(producto_id)
+
+            try:
+                cantidad = int(linea["cantidad"])
+            except (TypeError, ValueError):
+                cantidad = 0
+
+            if cantidad < 1 or cantidad > producto.stock:
+                ids.add(producto_id)
+
         ids &= ids_en_carrito
         request.session[CANTIDADES_INVALIDAS_KEY] = sorted(ids)
 
     return ids
-
 
 def _marcar_cantidad_invalida(request, producto_id):
     ids = _ids_cantidad_invalida(request)
