@@ -85,15 +85,16 @@ revisar("Hay fotos estáticas de productos", len(fotos_productos) > 0, "Copia la
 revisar("Hay fotos estáticas de servicios", len(fotos_servicios) > 0, "Copia las fotos a static/img/servicios.")
 
 plantillas = list((RAIZ / "templates").rglob("*.html")) + list((RAIZ / "app_catalogo").rglob("*.html"))
-referencias_antiguas = [
+referencias_sin_cloudinary = [
     str(archivo.relative_to(RAIZ))
     for archivo in plantillas
-    if "imagen.url" in archivo.read_text(encoding="utf-8", errors="replace")
+    if "imagen.name }}" in archivo.read_text(encoding="utf-8", errors="replace")
+    and "imagen.url }}" not in archivo.read_text(encoding="utf-8", errors="replace")
 ]
 revisar(
-    "Las plantillas usan fotos estáticas",
-    not referencias_antiguas,
-    "Quedaron referencias imagen.url en: " + ", ".join(referencias_antiguas),
+    "Las plantillas usan URLs de imagen",
+    not referencias_sin_cloudinary,
+    "Falta usar imagen.url en: " + ", ".join(referencias_sin_cloudinary),
 )
 
 # Revisión real de Django y migraciones

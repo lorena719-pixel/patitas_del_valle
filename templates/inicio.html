@@ -56,7 +56,8 @@
           {% if producto.imagen %}
             <img
               class="card-img-top imagen-producto"
-              src="{{ STATIC_PREFIX }}img/{{ producto.imagen.name }}"
+              src="{{ producto.imagen.url }}"
+              onerror="this.onerror=null;this.src='{{ STATIC_PREFIX }}img/{{ producto.imagen.name }}'"
               alt="{{ producto.nombre }}"
             >
           {% else %}
@@ -94,7 +95,8 @@
           {% if servicio.imagen %}
             <img
               class="imagen-servicio"
-              src="{{ STATIC_PREFIX }}img/{{ servicio.imagen.name }}"
+              src="{{ servicio.imagen.url }}"
+              onerror="this.onerror=null;this.src='{{ STATIC_PREFIX }}img/{{ servicio.imagen.name }}'"
               alt="{{ servicio.nombre }}"
             >
           {% endif %}

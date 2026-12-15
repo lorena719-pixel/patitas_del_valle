@@ -17,7 +17,8 @@
         {% if servicio.imagen %}
           <img
             class="imagen-servicio"
-            src="{{ STATIC_PREFIX }}img/{{ servicio.imagen.name }}"
+            src="{{ servicio.imagen.url }}"
+            onerror="this.onerror=null;this.src='{{ STATIC_PREFIX }}img/{{ servicio.imagen.name }}'"
             alt="{{ servicio.nombre }}"
           >
         {% else %}
