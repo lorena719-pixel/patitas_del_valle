@@ -83,17 +83,31 @@
           </div>
         </fieldset>
 
-        <div class="mb-3">
-          <label class="form-label" for="fecha_hora">Fecha y hora</label>
+       <div class="row g-3 mb-3">
+        <div class="col -md-6">
+          <label class="form-label" for="fecha">Fecha</label>
           <input
             class="form-control"
-            type="datetime-local"
-            id="fecha_hora"
-            name="fecha_hora"
-            value="{{ fecha_hora }}"
+            type="date"
+            id="fecha"
+            name="fecha"
+            value="{{ fecha }}"
+            required
+          >
+      </div>
+
+      <div class="col-md-6">
+          <label class="form-label" for="hora">Hora</label>
+          <input
+            class="form-control"
+            type="time"
+            id="hora"
+            name="hora"
+            value="{{ hora }}"
             required
           >
         </div>
+      </div>
 
         <div class="mb-4">
           <label class="form-label" for="observaciones">

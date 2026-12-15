@@ -18,7 +18,7 @@ ANTICIPACION_MINIMA = timedelta(hours=1)
 MINUTOS_VALIDOS = (0, 30)
 
 
-def validar_cita(servicios, mascota, fecha_texto):
+def validar_cita(servicios, mascota, fecha_texto, hora_texto):
     errores = []
 
     if isinstance(servicios, Servicio):
@@ -33,9 +33,11 @@ def validar_cita(servicios, mascota, fecha_texto):
         errores.append("Selecciona uno o más servicios disponibles.")
 
     try:
-        fecha_hora = datetime.fromisoformat(fecha_texto)
+        fecha = datetime.strptime(fecha_texto, "%Y-%m-%d").date()
+        hora = datetime.strptime(hora_texto, "%H:%M").time()
+        fecha_hora = datetime.combine(fecha, hora)
     except (TypeError, ValueError):
-        errores.append("Indica una fecha y hora válidas.")
+        errores.append("Indica una fecha y una hora válidas.")
         return None, errores
 
     if timezone.is_naive(fecha_hora):
@@ -91,7 +93,8 @@ def reservar_cita(request):
     contexto = {
         "mascotas": mascotas,
         "servicios": servicios,
-        "fecha_hora": request.POST.get("fecha_hora", ""),
+        "fecha": request.POST.get("fecha", ""),
+        "hora": request.POST.get("hora", ""),
         "observaciones": request.POST.get("observaciones", ""),
         "mascota_seleccionada": request.POST.get("mascota", ""),
         "servicios_seleccionados": servicios_seleccionados,
@@ -105,9 +108,7 @@ def reservar_cita(request):
         pk=request.POST.get("mascota"),
     ).first()
 
-    servicios_seleccionados = list(
-        dict.fromkeys(servicios_seleccionados)
-    )
+    servicios_seleccionados = list(dict.fromkeys(servicios_seleccionados))
     servicios_elegidos = list(
         servicios.filter(pk__in=servicios_seleccionados)
     )
@@ -115,7 +116,8 @@ def reservar_cita(request):
     fecha_hora, errores = validar_cita(
         servicios_elegidos,
         mascota,
-        contexto["fecha_hora"],
+        contexto["fecha"],
+        contexto["hora"],
     )
 
     if len(servicios_elegidos) != len(servicios_seleccionados):
